@@ -340,6 +340,8 @@ modules:
   - type: brew
     brew-analytics: false
     nofile-limits: true
+    auto-update: false # uupd owns brew updates
+    auto-upgrade: false # uupd owns brew upgrades
     # direct-pull: true
 
   # - type: soar
