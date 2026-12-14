@@ -101,6 +101,10 @@ modules:
         - powertop
         - foo2zjs
         - bootc
+        # Boot health check with automatic rollback (bazzite 12-finalize.sh:176-177).
+        - greenboot
+        - greenboot-default-health-checks
+        - uupd # applies updates on shutdown; replaces ublue-os-update-services
         # - rsms-inter-vf-fonts
         - kernel-tools
         # - scx-scheds
@@ -201,19 +205,15 @@ modules:
         - systemd-oomd-defaults
         - tuned
         - tuned-ppd
+        - ublue-os-update-services # uupd replaces its rpm-ostreed-automatic timer
     replace:
-      # - from-repo: copr:copr.fedorainfracloud.org:trixieua:mutter-patched
-      #   allow-erasing: true
-      #   packages:
-      #     - mutter
-      #     - mutter-common
-      #     - gnome-shell
-      #     - gnome-shell-common
-      # - from-repo: terra-extras
-      #   # skip-unavailable: true
-      #   allow-erasing: true
-      #   packages:
-      #     - switcheroo-control
+      - from-repo: copr:copr.fedorainfracloud.org:trixieua:mutter-patched
+        allow-erasing: true
+        packages:
+          - mutter
+          - mutter-common
+          - gnome-shell
+          - gnome-shell-common
       - from-repo: copr:copr.fedorainfracloud.org:ublue-os:bazzite-multilib
         # skip-unavailable: true
         allow-erasing: true
@@ -248,8 +248,23 @@ modules:
           - old: wireplumber
             new: terra-wireplumber
 
+  # Mirrors bazzite build_files/bazzite/05-valve-patches.sh: pin terra's patched
+  # Mesa so a later dnf transaction cannot pull Fedora's mesa-* over it.
   - type: containerfile
     snippets:
+      - RUN dnf5 versionlock add mesa-dri-drivers mesa-filesystem mesa-libEGL mesa-libgbm mesa-libGL mesa-vulkan-drivers
+
+  - type: containerfile
+    snippets:
+      # Mirrors bazzite build_files/bazzite/03-install-kernel-akmods.sh:15-21:
+      # the kernel rpm install must not run rpm-ostree's or dracut's bootloader
+      # and initramfs hooks inside the build container.
+      - |
+        RUN mv -f /usr/lib/kernel/install.d/05-rpmostree.install /usr/lib/kernel/install.d/05-rpmostree.install.bak && \
+        mv -f /usr/lib/kernel/install.d/50-dracut.install /usr/lib/kernel/install.d/50-dracut.install.bak && \
+        printf '#!/bin/sh\nexit 0\n' > /usr/lib/kernel/install.d/05-rpmostree.install && \
+        printf '#!/bin/sh\nexit 0\n' > /usr/lib/kernel/install.d/50-dracut.install && \
+        chmod +x /usr/lib/kernel/install.d/05-rpmostree.install /usr/lib/kernel/install.d/50-dracut.install
       - |
         RUN --mount=type=bind,from=ghcr.io/ublue-os/akmods:ogc-45,source=/kernel-rpms,target=/tmp/kernel-rpms \
         rpm --erase kernel --nodeps && \
@@ -257,12 +272,18 @@ modules:
         rpm --erase kernel-modules --nodeps && \
         rpm --erase kernel-modules-core --nodeps && \
         rpm --erase kernel-modules-extra --nodeps && \
+        rm -rf /usr/lib/modules && \
         dnf5 -y install \
         /tmp/kernel-rpms/kernel-[0-9]*.rpm \
         /tmp/kernel-rpms/kernel-core-*.rpm \
         /tmp/kernel-rpms/kernel-modules-*.rpm \
         /tmp/kernel-rpms/kernel-devel-*.rpm && \
         dnf5 versionlock add kernel kernel-devel kernel-devel-matched kernel-core kernel-modules kernel-modules-core kernel-modules-extra
+      # Restore the hooks (bazzite 03-install-kernel-akmods.sh:104-107) so the
+      # akmods install below keeps Fedora's initramfs behaviour.
+      - |
+        RUN mv -f /usr/lib/kernel/install.d/05-rpmostree.install.bak /usr/lib/kernel/install.d/05-rpmostree.install && \
+        mv -f /usr/lib/kernel/install.d/50-dracut.install.bak /usr/lib/kernel/install.d/50-dracut.install
 
   - type: copy
     from: ghcr.io/ublue-os/akmods:ogc-45
@@ -333,6 +354,8 @@ modules:
       - sed -i 's|^lxc\.hook\.post-stop = /dev/null|#lxc.hook.post-stop = /dev/null|' /usr/lib/waydroid/data/configs/config_base
       - ln -sf /usr/lib/python3/dist-packages/XappThumbnailers $(python3 -c "import site; print(site.getsitepackages()[-1])")/XappThumbnailers
       - sed -i -e '$aLD_PRELOAD DEFAULT="/usr/lib64/libmimalloc.so.2"' -e '/^LD_PRELOAD[[:space:]]/d' /etc/security/pam_env.conf
+      - sed -i 's/^AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=none/' /etc/rpm-ostreed.conf
+      - sed -i 's/#UserspaceHID.*/UserspaceHID=true/' /etc/bluetooth/input.conf
       # - sed -i -e '38,45 s/^[[:space:]]*/&# /' -e '67,74 s/^[[:space:]]*/&# /' "/usr/lib/waydroid/tools/helpers/images.py"
 
   - type: script
@@ -386,8 +409,12 @@ modules:
         - fcitx5-lotus-server-enable.service # enable/start fcitx5-lotus-server@<user> for local users
         - kiri.service # Kiri container engine (replaces Docker rootless)
         - kiri-add-users.service # add local users to kiri group for seamless migration
+        - greenboot-healthcheck.service # boot health check; rolls back a failed deploy
+        - greenboot-set-rollback-trigger.service # arms the rollback trigger for the next boot
+        - uupd.timer # update on shutdown (replaces rpm-ostreed-automatic.timer)
       disabled:
         - raid-check.timer
+        - rpm-ostreed-automatic.timer # uupd owns updates now
         - systemd-homed.service
         - systemd-homed-activate.service
         - waydroid-container.service
@@ -451,5 +478,13 @@ modules:
       - nosoftlockup
       - transparent_hugepage=madvise
       - rcu_nocbs=all
+
+  # Mirrors bazzite build_files/finalize.sh:27-38: leave terra and tailscale
+  # resolved only at build time, so a later rpm-ostree install cannot pull
+  # their builds over Fedora's. charm/cloudflare/fcitx5-lotus stay enabled:
+  # they ship tools that are still installed at runtime.
+  - type: containerfile
+    snippets:
+      - RUN dnf5 config-manager disable terra terra-extras terra-mesa terra-source tailscale-stable
 
   - type: signing
