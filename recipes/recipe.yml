@@ -470,6 +470,8 @@ modules:
       # dmesg: "zswap: loaded using pool lz4"), so the karg was silently ignored
       - zswap.compressor=lz4
       - rcutree.enable_rcu_lazy=1
+      # use s2idle instead of legacy S3 deep sleep
+      - mem_sleep_default=s2idle
       #- nr_running=1
       # pcie_aspm=force - removed: kernel docs warn it can cause system lockups; ASPM is now driven
       # per power source by TLP (PCIE_ASPM_ON_BAT=powersave in files/etc/tlp.d/tlp.conf)
