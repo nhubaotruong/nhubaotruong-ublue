@@ -1,0 +1,11 @@
+[Unit]
+Description=Stop AppImage apps before sleep to avoid FUSE freeze deadlocks
+DefaultDependencies=no
+Before=systemd-suspend.service systemd-hibernate.service systemd-hybrid-sleep.service systemd-suspend-then-hibernate.service sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/appimage-suspend stop
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

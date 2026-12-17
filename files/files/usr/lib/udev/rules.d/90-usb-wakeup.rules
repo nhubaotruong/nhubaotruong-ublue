@@ -1,1 +1,4 @@
 ACTION=="add", SUBSYSTEM=="usb", ATTR{power/wakeup}="disabled"
+ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:090000:*", ATTR{power/wakeup}="enabled"
+ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:03*", ATTR{power/wakeup}="enabled"
+ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:e0*", ATTR{power/wakeup}="enabled"

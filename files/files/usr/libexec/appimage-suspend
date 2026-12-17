@@ -1,0 +1,55 @@
+#!/usr/bin/bash
+# FUSE-backed AppImage apps can sit in D state on a page fault while the
+# FUSE daemon is frozen for sleep, which aborts suspend. Stop the apps first
+# so in-flight faults finish while the daemon still runs. Resume them after
+# waking.
+
+STATE=/run/appimage-suspend.pids
+
+stop_apps() {
+    : > "$STATE"
+    for proc in /proc/[0-9]*; do
+        pid=${proc#/proc/}
+        exe=$(readlink "$proc/exe" 2>/dev/null) || continue
+        case "$exe" in
+            /tmp/.mount_*)
+                kill -STOP "$pid" 2>/dev/null && echo "$pid" >> "$STATE"
+                ;;
+        esac
+    done
+
+    # SIGSTOP takes effect once an in-flight syscall or page fault returns.
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        busy=false
+        while read -r pid; do
+            for stat in /proc/"$pid"/task/*/stat; do
+                [ -r "$stat" ] || continue
+                data=$(<"$stat")
+                state=${data##*) }
+                state=${state%% *}
+                [ "$state" = D ] && busy=true
+            done
+        done < "$STATE"
+        if ! $busy; then
+            break
+        fi
+        sleep 0.2
+    done
+}
+
+continue_apps() {
+    [ -f "$STATE" ] || return 0
+    while read -r pid; do
+        kill -CONT "$pid" 2>/dev/null
+    done < "$STATE"
+    rm -f "$STATE"
+}
+
+case "${1:-}" in
+    stop) stop_apps ;;
+    continue) continue_apps ;;
+    *)
+        echo "usage: $0 stop|continue" >&2
+        exit 2
+        ;;
+esac
