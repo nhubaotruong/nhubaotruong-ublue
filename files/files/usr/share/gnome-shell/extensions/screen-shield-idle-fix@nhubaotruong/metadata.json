@@ -1,0 +1,6 @@
+{
+  "uuid": "screen-shield-idle-fix@nhubaotruong",
+  "name": "Screen Shield Idle Fix",
+  "description": "Ensures the screen blanks when the session goes idle while the lock screen is already shown.",
+  "shell-version": ["51"]
+}

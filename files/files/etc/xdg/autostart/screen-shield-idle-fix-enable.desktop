@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Screen Shield Idle Fix Enable
+Comment=Enable the screen blanking fix extension for existing profiles
+Exec=/usr/libexec/screen-shield-idle-fix-enable
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

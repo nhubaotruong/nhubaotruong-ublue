@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+uuid='screen-shield-idle-fix@nhubaotruong'
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/.screen-shield-idle-fix-enabled"
+[ -f "$marker" ] && exit 0
+
+command -v gsettings >/dev/null 2>&1 || exit 0
+enabled=$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)
+[ -n "$enabled" ] || exit 0
+
+case "$enabled" in
+  *"'$uuid'"*) ;;
+  "@as []"|"[]") gsettings set org.gnome.shell enabled-extensions "['$uuid']" || exit 0 ;;
+  *) gsettings set org.gnome.shell enabled-extensions "${enabled%]}, '$uuid']" || exit 0 ;;
+esac
+
+mkdir -p "$(dirname "$marker")"
+: > "$marker"

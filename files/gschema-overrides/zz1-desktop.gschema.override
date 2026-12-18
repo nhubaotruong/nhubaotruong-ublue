@@ -156,4 +156,4 @@ file-preview-visibility='file-info'
 link-preview-orientation='horizontal'
 
 [org.gnome.shell]
-enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'AlphabeticalAppGrid@stuarthayhurst', 'copyous@boerdereinar.dev', 'pip-on-top@rafostar.github.com', 'just-perfection-desktop@just-perfection', 'gradia-integration@alexandervanhee.github.io', 'bazaar-integration@kolunmi.github.io', 'window-calls@domandoman.xyz', 'Bluetooth-Battery-Meter@maniacx.github.com']
+enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'AlphabeticalAppGrid@stuarthayhurst', 'copyous@boerdereinar.dev', 'pip-on-top@rafostar.github.com', 'just-perfection-desktop@just-perfection', 'gradia-integration@alexandervanhee.github.io', 'bazaar-integration@kolunmi.github.io', 'window-calls@domandoman.xyz', 'Bluetooth-Battery-Meter@maniacx.github.com', 'screen-shield-idle-fix@nhubaotruong']
