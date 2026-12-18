@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Disable every wake source except basic input/lid/power/RTC during sleep,
+# Disable every wake source except lid and power button during sleep,
 # then restore the original state after wake. This covers devices and ACPI
 # entries without per-hardware IDs.
 
@@ -8,23 +8,15 @@ SYSFS=${WAKEUP_POLICY_SYSFS:-/sys/devices}
 ACPI=${WAKEUP_POLICY_ACPI:-/proc/acpi/wakeup}
 
 is_essential() {
-    local dev=$1 base=${1##*/} cls iface
-    case "$base" in
-        PNP0C0C:00|PNP0C0D:00|PNP0C0E:00) return 0 ;;
+    local modalias
+    case "${1##*/}" in
+        PNP0C0C*|PNP0C0D*) return 0 ;;
     esac
-    case "$dev" in
-        */i8042/serio*|*/rtc_cmos|*/rtc/*) return 0 ;;
+    [ -r "$1/modalias" ] || return 1
+    read -r modalias < "$1/modalias"
+    case "$modalias" in
+        acpi:PNP0C0C*|acpi:PNP0C0D*) return 0 ;;
     esac
-    # Bluetooth/e0 keeps xHCI (ACPI GPE 0x6D) wake enabled and breaks s2idle.
-    if [ -r "$dev/bDeviceClass" ]; then
-        read -r cls < "$dev/bDeviceClass"
-        case "$cls" in 03) return 0 ;; esac
-    fi
-    for iface in "$dev"/*:*/bInterfaceClass; do
-        [ -r "$iface" ] || continue
-        read -r cls < "$iface"
-        case "$cls" in 03) return 0 ;; esac
-    done
     return 1
 }
 
@@ -38,14 +30,11 @@ is_kept() {
 }
 
 node_to_dev() {
-    local dev
-    case "$1" in
-        pci:*) dev="/sys/bus/pci/devices/${1#pci:}" ;;
-        platform:*) dev="/sys/bus/platform/devices/${1#platform:}" ;;
-        *) return 0 ;;
-    esac
-    dev=$(readlink -f "$dev")
-    [ -e "$dev" ] && printf '%s' "$dev"
+    local bus=${1%%:*} id=${1#*:} dev
+    [ "$bus" != "$1" ] || return 0
+    dev="/sys/bus/$bus/devices/$id"
+    [ -e "$dev" ] || return 0
+    readlink -f "$dev"
 }
 
 acpi_is_disabled() {
@@ -122,13 +111,16 @@ stop_policy() {
     for name in "${!acpi_states[@]}"; do
         [ "${acpi_states[$name]}" = "*enabled," ] || continue
         dev=$(node_to_dev "${acpi_nodes[$name]}")
-        case "$name" in
-            PWRB|LID|SLPB) continue ;;
-        esac
         if [ -n "$dev" ] && is_kept "$dev"; then
             [ "$dry" = 1 ] && printf 'KEEP acpi:%s\n' "$name"
             continue
         fi
+        case "$name" in
+            PWRB|LID)
+                [ "$dry" = 1 ] && printf 'KEEP acpi:%s\n' "$name"
+                continue
+                ;;
+        esac
         if [ "$dry" = 1 ]; then
             printf 'DISABLE acpi:%s\n' "$name"
         elif printf '%s\n' "$name" > "$ACPI" 2>/dev/null; then
