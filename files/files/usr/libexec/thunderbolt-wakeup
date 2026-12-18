@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+for dev in TXHC TDM0 TDM1 TRP0 TRP2; do
+    if grep -qE "^${dev}[[:space:]].*\*enabled" /proc/acpi/wakeup; then
+        echo "$dev" > /proc/acpi/wakeup
+    fi
+done
+for pci in 0000:00:0d.0 0000:00:0d.2 0000:00:0d.3 0000:00:07.0 0000:00:07.2; do
+    echo disabled > "/sys/bus/pci/devices/${pci}/power/wakeup" 2>/dev/null || true
+done

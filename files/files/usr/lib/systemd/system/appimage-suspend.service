@@ -1,5 +1,5 @@
 [Unit]
-Description=Stop AppImage apps before sleep to avoid FUSE freeze deadlocks
+Description=Stop FUSE clients before sleep to avoid freeze deadlocks
 DefaultDependencies=no
 Before=systemd-suspend.service systemd-hibernate.service systemd-hybrid-sleep.service systemd-suspend-then-hibernate.service sleep.target
 

@@ -2,3 +2,5 @@ ACTION=="add", SUBSYSTEM=="usb", ATTR{power/wakeup}="disabled"
 ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:090000:*", ATTR{power/wakeup}="enabled"
 ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:03*", ATTR{power/wakeup}="enabled"
 ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:e0*", ATTR{power/wakeup}="enabled"
+# Thunderbolt xHCI root hubs have no devices and share GPE 0x6D
+ACTION=="add", SUBSYSTEM=="usb", ENV{ID_PATH}=="pci-0000:00:0d.0*", ATTR{power/wakeup}="disabled"
