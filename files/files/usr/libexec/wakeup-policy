@@ -13,16 +13,17 @@ is_essential() {
         PNP0C0C:00|PNP0C0D:00|PNP0C0E:00) return 0 ;;
     esac
     case "$dev" in
-        */i8042/serio*|*/rtc_cmos|*/rtc/*|*/bluetooth|*/bluetooth/*) return 0 ;;
+        */i8042/serio*|*/rtc_cmos|*/rtc/*) return 0 ;;
     esac
+    # Bluetooth/e0 keeps xHCI (ACPI GPE 0x6D) wake enabled and breaks s2idle.
     if [ -r "$dev/bDeviceClass" ]; then
         read -r cls < "$dev/bDeviceClass"
-        case "$cls" in 03|e0) return 0 ;; esac
+        case "$cls" in 03) return 0 ;; esac
     fi
     for iface in "$dev"/*:*/bInterfaceClass; do
         [ -r "$iface" ] || continue
         read -r cls < "$iface"
-        case "$cls" in 03|e0) return 0 ;; esac
+        case "$cls" in 03) return 0 ;; esac
     done
     return 1
 }
