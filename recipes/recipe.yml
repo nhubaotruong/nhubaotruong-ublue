@@ -405,7 +405,7 @@ modules:
         - cec-onpoweroff.service
         - cec-onsleep.service
         - appimage-suspend.service
-        - thunderbolt-wakeup.service
+        - wakeup-policy.service
         - chronyd.service
         - nohang-desktop.service # low-memory handler (do NOT also enable nohang.service - they conflict)
         - waydroid-mount.service # mount helper shipped by waydroid-helper

@@ -1,7 +1,0 @@
-# Thunderbolt 4 controllers/root ports share GPE 0x6D with no devices attached
-# and wake s2idle immediately. Keep wake off for this unused Thunderbolt tree.
-ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x461e", ATTR{power/wakeup}="disabled"
-ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x463e", ATTR{power/wakeup}="disabled"
-ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x466d", ATTR{power/wakeup}="disabled"
-ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x466e", ATTR{power/wakeup}="disabled"
-ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{device}=="0x462f", ATTR{power/wakeup}="disabled"

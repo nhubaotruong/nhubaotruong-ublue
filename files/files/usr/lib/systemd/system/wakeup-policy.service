@@ -1,0 +1,11 @@
+[Unit]
+Description=Disable non-essential wake sources before sleep
+DefaultDependencies=no
+Before=systemd-suspend.service systemd-hibernate.service systemd-hybrid-sleep.service systemd-suspend-then-hibernate.service sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/wakeup-policy stop
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
