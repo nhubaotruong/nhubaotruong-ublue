@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Disable every wake source except lid and power button during sleep,
+# Disable every wake source except lid and power/sleep button during sleep,
 # then restore the original state after wake. This covers devices and ACPI
 # entries without per-hardware IDs.
 
@@ -10,12 +10,12 @@ ACPI=${WAKEUP_POLICY_ACPI:-/proc/acpi/wakeup}
 is_essential() {
     local modalias
     case "${1##*/}" in
-        PNP0C0C*|PNP0C0D*) return 0 ;;
+        PNP0C0C*|PNP0C0D*|PNP0C0E*) return 0 ;;
     esac
     [ -r "$1/modalias" ] || return 1
     read -r modalias < "$1/modalias"
     case "$modalias" in
-        acpi:PNP0C0C*|acpi:PNP0C0D*) return 0 ;;
+        acpi:PNP0C0C*|acpi:PNP0C0D*|acpi:PNP0C0E*) return 0 ;;
     esac
     return 1
 }
@@ -116,7 +116,7 @@ stop_policy() {
             continue
         fi
         case "$name" in
-            PWRB|LID)
+            PWRB|LID|SLPB)
                 [ "$dry" = 1 ] && printf 'KEEP acpi:%s\n' "$name"
                 continue
                 ;;
