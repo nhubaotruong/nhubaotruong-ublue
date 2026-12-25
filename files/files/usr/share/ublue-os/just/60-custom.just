@@ -25,7 +25,7 @@ set-kernel-arguments:
     # mirrors the active kargs in recipes/recipe.yml - updated 2026-09: dropped init_on_free,
     # rcupdate.rcu_expedited, noreplace_smp, cgroup_no_v1, kvm-intel.nested, kvm.ignore_msrs,
     # pcie_aspm=force and zswap.zpool (see the recipe comments for why)
-    args=(rd.luks.options=discard,tpm2-device=auto,no-read-workqueue,no-write-workqueue nowatchdog quiet cryptomgr.notests intel_iommu=igfx_off no_timer_check page_alloc.shuffle=1 rootfstype=ext4,btrfs,xfs,f2fs clocksource=tsc tsc=reliable init_on_alloc=1 randomize_kstack_offset=1 preempt=full rd.shell=0 rd.emergency=halt zswap.enabled=1 zswap.shrinker_enabled=1 zswap.max_pool_percent=15 zswap.compressor=lz4 rcutree.enable_rcu_lazy=1 mem_sleep_default=s2idle workqueue.power_efficient=1 nosoftlockup transparent_hugepage=madvise rcu_nocbs=all)
+    args=(rd.luks.options=discard,tpm2-device=auto,no-read-workqueue,no-write-workqueue nowatchdog quiet cryptomgr.notests intel_iommu=igfx_off no_timer_check page_alloc.shuffle=1 rootfstype=ext4,btrfs,xfs,f2fs clocksource=tsc tsc=reliable init_on_alloc=1 randomize_kstack_offset=1 preempt=full rd.shell=0 rd.emergency=halt zswap.enabled=1 zswap.shrinker_enabled=1 zswap.max_pool_percent=15 zswap.compressor=lz4 rcutree.enable_rcu_lazy=1 mem_sleep_default=deep workqueue.power_efficient=1 nosoftlockup transparent_hugepage=madvise rcu_nocbs=all)
     sudo rpm-ostree kargs $(printf -- "--append-if-missing=%s " ${args[*]})
 
 # harden-flatpak:
