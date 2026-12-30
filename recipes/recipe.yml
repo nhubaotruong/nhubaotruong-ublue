@@ -207,13 +207,13 @@ modules:
         - tuned-ppd
         - ublue-os-update-services # uupd replaces its rpm-ostreed-automatic timer
     replace:
-      - from-repo: copr:copr.fedorainfracloud.org:trixieua:mutter-patched
-        allow-erasing: true
-        packages:
-          - mutter
-          - mutter-common
-          - gnome-shell
-          - gnome-shell-common
+      # - from-repo: copr:copr.fedorainfracloud.org:trixieua:mutter-patched
+      #   allow-erasing: true
+      #   packages:
+      #     - mutter
+      #     - mutter-common
+      #     - gnome-shell
+      #     - gnome-shell-common
       - from-repo: copr:copr.fedorainfracloud.org:ublue-os:bazzite-multilib
         # skip-unavailable: true
         allow-erasing: true
