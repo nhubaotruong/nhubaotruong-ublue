@@ -1,0 +1,24 @@
+{
+  "antivirusEngine": {
+    "scanAfterDefinitionUpdate": false,
+    "scanArchives": false,
+    "maximumOnDemandScanThreads": 1
+  },
+  "exclusionSettings": {
+    "mergePolicy": "admin_only",
+    "exclusions": [
+      { "$type": "excludedPath", "isDirectory": true, "path": "/usr", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/boot", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/sysroot", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/proc", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/sys", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/dev", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/run", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/var/cache", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/var/log", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/var/lib/flatpak", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/var/lib/containers", "scopes": ["global"] },
+      { "$type": "excludedPath", "isDirectory": true, "path": "/var/opt/microsoft", "scopes": ["global"] }
+    ]
+  }
+}
