@@ -478,7 +478,7 @@ modules:
       # pcie_aspm=force - removed: kernel docs warn it can cause system lockups; ASPM is now driven
       # per power source by TLP (PCIE_ASPM_ON_BAT=powersave in files/etc/tlp.d/tlp.conf)
       - workqueue.power_efficient=1
-      # snd_hda_intel.power_save=1 - moved to modprobe.d/override.conf
+      # snd_hda_intel.power_save=10 - moved to modprobe.d/override.conf
       # snd_hda_intel.power_save_controller=Y - moved to modprobe.d/override.conf
       # split_lock_detect=off - handled by kernel.split_lock_mitigate=0 in sysctl
       - nosoftlockup
