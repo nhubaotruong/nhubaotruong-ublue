@@ -16,11 +16,15 @@ modules:
       - source: files
         destination: /
 
+  - type: rpm-ostree
+    repos:
+      - https://packages.microsoft.com/config/rhel/10/insiders-fast.repo
+    install:
+      - mdatp
   - type: dnf
     repos:
       # nonfree: rpmfusion
       files:
-        - https://packages.microsoft.com/config/rhel/10/insiders-fast.repo
         # - https://raw.githubusercontent.com/coreos/fedora-coreos-config/testing-devel/fedora-coreos-pool.repo
         # Fedora_%OS_VERSION% has no Fedora_45 build yet; rawhide is the only fc45+ path
         - https://download.opensuse.org/repositories/home:lamlng/Fedora_Rawhide/home:lamlng.repo
@@ -54,7 +58,6 @@ modules:
         # packages and they own the same files
         - ghostty-shell-integration
       packages:
-        - mdatp
         - sqlite
         - starship
         - gnome-tweaks
