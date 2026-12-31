@@ -34,14 +34,37 @@ EOF
 mkdir -p /usr/lib/systemd/system/mdatp.service.d
 
 cat <<EOF >/usr/lib/systemd/system/mdatp.service.d/override.conf
+[Unit]
+Wants=mdatp-selinux.service
+After=mdatp-selinux.service
+
 [Service]
 TimeoutStartSec=180
+CPUQuota=10%
+MemoryHigh=256M
+MemoryMax=512M
 ExecStartPre=/usr/bin/mkdir -p /var/opt/microsoft /var/microsoft-upper /var/microsoft-workdir
 ExecStartPre=/usr/bin/bash -c "cd / && /usr/bin/mountpoint -q /var/opt/microsoft && /usr/bin/umount /var/opt/microsoft || true"
-ExecStartPre=/usr/bin/mount -t overlay overlay -o lowerdir=/usr/lib/opt/microsoft,upperdir=/var/microsoft-upper,workdir=/var/microsoft-workdir /var/opt/microsoft
-ExecStartPre=/usr/bin/bash -c "env LD_LIBRARY_PATH='' /usr/sbin/semodule -i /var/opt/microsoft/mdatp/conf/selinux_policies/out/*.pp || true"
-ExecStartPre=/usr/bin/bash -c "env LD_LIBRARY_PATH='' /usr/sbin/restorecon -vR /var/opt/microsoft/mdatp"
+ExecStartPre=/usr/bin/bash -c "env LD_LIBRARY_PATH='' /usr/bin/mount -t overlay overlay -o lowerdir=/usr/lib/opt/microsoft,upperdir=/var/microsoft-upper,workdir=/var/microsoft-workdir /var/opt/microsoft"
 ExecStop=/usr/bin/bash -c "cd / && /usr/bin/umount /var/opt/microsoft"
+EOF
+
+cat <<EOF >/usr/lib/systemd/system/mdatp-selinux.service
+[Unit]
+Description=Load Microsoft Defender SELinux policy and file labels
+After=local-fs.target
+Before=mdatp.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/bin/mkdir -p /var/opt/microsoft /var/microsoft-upper /var/microsoft-workdir
+ExecStartPre=/usr/bin/bash -c "/usr/bin/mountpoint -q /var/opt/microsoft || env LD_LIBRARY_PATH= /usr/bin/mount -t overlay overlay -o lowerdir=/usr/lib/opt/microsoft,upperdir=/var/microsoft-upper,workdir=/var/microsoft-workdir /var/opt/microsoft"
+ExecStart=-/usr/bin/bash -c "env LD_LIBRARY_PATH='' /usr/sbin/semodule -i /var/opt/microsoft/mdatp/conf/selinux_policies/out/*.pp"
+ExecStart=/usr/bin/bash -c "env LD_LIBRARY_PATH='' /usr/sbin/restorecon -vR /var/opt/microsoft/mdatp"
+
+[Install]
+WantedBy=multi-user.target
 EOF
 
 # systemctl enable mdatp
